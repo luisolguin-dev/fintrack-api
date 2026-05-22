@@ -116,7 +116,61 @@ app.post("/transactions/", (req: Request, res: Response) => {
 });
 
 
+app.patch("/transactions/:id", (req: Request, res: Response) => {
+    const id = Number(req.params.id);
+    const transaction = transactions.find(t => t.id === id);
+    if (!transaction) {
+        res.status(404).json({message: "Transaction wasn't found"});
+        return
+    }
+
+    const {description, amount, type, category} = req.body; 
+
+    if (description !== undefined) {
+        transaction["description"] = description;
+    }
+    if (amount !== undefined) {
+        transaction["amount"] = amount; 
+    }
+    if (type !== undefined) {
+        transaction["type"] = type; 
+    }
+    if (category !== undefined) {
+        transaction["category"] = category; 
+    }
+
+    res.status(200).json({
+        message: "Transaction updated", 
+        transaction
+    })
+
+})
+
+
+app.get("/summary/", (req: Request, res: Response) => {
+    const totalIncome = transactions.filter(t => t.type === "income")
+                                    .reduce((acc, curr) => {
+                                    return acc + curr.amount; 
+                                    }, 0);
+    
+    const totalExpenses = transactions.filter(t => t.type === "expense")
+                                    .reduce((acc, curr) => {
+                                    return acc + curr.amount; 
+                                    }, 0); 
+
+    const balance = totalIncome - totalExpenses; 
+
+    res.status(200).json({
+        totalIncome: totalIncome, 
+        totalExpenses: totalExpenses, 
+        balance: balance
+    });
+                
+})
+
+
 //start server
+
 
 app.listen(PORT, () => {
     console.log(`FinTrack API running on http://localhost:${3000}`); 
