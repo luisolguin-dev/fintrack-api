@@ -118,30 +118,15 @@ app.post("/transactions/", (req: Request, res: Response) => {
 
 app.patch("/transactions/:id", (req: Request, res: Response) => {
     const id = Number(req.params.id);
-    const transaction = transactions.find(t => t.id === id);
-    if (!transaction) {
+    const index = transactions.findIndex(t => t.id === id); 
+    if (index === -1) {
         res.status(404).json({message: "Transaction wasn't found"});
         return
     }
-
-    const {description, amount, type, category} = req.body; 
-
-    if (description !== undefined) {
-        transaction["description"] = description;
-    }
-    if (amount !== undefined) {
-        transaction["amount"] = amount; 
-    }
-    if (type !== undefined) {
-        transaction["type"] = type; 
-    }
-    if (category !== undefined) {
-        transaction["category"] = category; 
-    }
-
+    transactions[index] = {...transactions[index], ...req.body};
     res.status(200).json({
         message: "Transaction updated", 
-        transaction
+        transaction: transactions[index]
     })
 
 })
@@ -161,13 +146,29 @@ app.get("/summary/", (req: Request, res: Response) => {
     const balance = totalIncome - totalExpenses; 
 
     res.status(200).json({
-        totalIncome: totalIncome, 
-        totalExpenses: totalExpenses, 
-        balance: balance
+        totalIncome, 
+        totalExpenses, 
+        balance
     });
                 
 })
 
+
+app.delete("/transactions/:id", (req: Request, res: Response) => {
+    const id = Number(req.params.id);
+    const index = transactions.findIndex(t => t.id === id);
+    if (index === -1){
+        res.status(404).json({
+            message: "Transaction wasn't found"
+        })
+        return; 
+    };
+    
+    transactions.splice(index, 1); 
+    res.status(200).json({
+        message: "Transaction deleted",
+    })
+})
 
 //start server
 
